@@ -15,7 +15,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #stage{position:relative;flex:1;min-height:0;background:#111;overflow:hidden}
 video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shot{display:none;object-fit:contain;background:#000}
-#ts{position:absolute;left:12px;bottom:12px;font:600 21px/1.2 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;background:rgba(0,0,0,.35);padding:5px 8px;border-radius:6px;white-space:pre}
+#ts{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+#tm{font-weight:600;font-size:clamp(40px,13vw,64px);line-height:1;letter-spacing:-1px}
+#ts .bar{width:3px;align-self:stretch;background:#ffd84d;border-radius:2px;box-shadow:0 0 4px rgba(0,0,0,.6)}
+#ts .t2{display:flex;flex-direction:column;gap:4px;font-size:clamp(15px,4.6vw,22px);line-height:1.15;font-weight:500}
 #msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:15px;line-height:1.4}
 #bar{height:120px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-around;background:#000}
 button,label.btn{border:0;cursor:pointer;color:#fff;background:#2c2c2e;border-radius:22px;padding:12px 18px;font-size:15px}
@@ -31,7 +34,7 @@ input[type=file]{display:none}
   <div id="stage">
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
-    <div id="ts"></div>
+    <div id="ts"><span id="tm"></span><i class="bar"></i><div class="t2"><span id="dt"></span><span id="wd"></span></div></div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -54,8 +57,10 @@ const $=id=>document.getElementById(id);
 const v=$('v'),ts=$('ts'),shot=$('shot'),c=$('c');
 let stream=null,facing='environment',blob=null;
 const p=n=>String(n).padStart(2,'0');
-function stamp(d=new Date()){return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}  ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
-setInterval(()=>{ts.textContent=stamp()},250);ts.textContent=stamp();
+const WD=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+function parts(d=new Date()){return {t:`${p(d.getHours())}:${p(d.getMinutes())}`,d:`${p(d.getDate())} Tháng ${d.getMonth()+1}, ${d.getFullYear()}`,w:WD[d.getDay()]}}
+function tick(){const x=parts();$('tm').textContent=x.t;$('dt').textContent=x.d;$('wd').textContent=x.w}
+setInterval(tick,1000);tick();
 
 async function start(){
   try{
@@ -68,15 +73,21 @@ async function start(){
   }
 }
 
-function drawStamp(ctx,w,h,text){
-  const fs=Math.round(Math.max(w,h)*0.038);
-  ctx.font=`600 ${fs}px Menlo, ui-monospace, monospace`;
-  ctx.textBaseline='bottom';
-  const m=Math.round(fs*0.8),tw=ctx.measureText(text).width;
-  ctx.fillStyle='rgba(0,0,0,.4)';
-  ctx.fillRect(m-fs*.3,h-m-fs*1.15,tw+fs*.6,fs*1.45);
-  ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=fs*.2;
-  ctx.fillText(text,m,h-m);
+function drawStamp(ctx,w,h,date){
+  const x=parts(date),u=Math.min(w,h),m=u*0.04;
+  const fT=u*0.115,fS=u*0.042;
+  ctx.textBaseline='alphabetic';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=u*0.012;ctx.shadowOffsetY=u*0.002;
+  ctx.font=`600 ${fT}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+  const tw=ctx.measureText(x.t).width;
+  const base=h-m;
+  ctx.fillStyle='#fff';ctx.fillText(x.t,m,base-fT*0.08);
+  const lx=m+tw+u*0.025,bw=Math.max(2,u*0.006),top=base-fT*0.95;
+  ctx.fillStyle='#ffd84d';ctx.fillRect(lx,top,bw,fT*0.95);
+  ctx.font=`500 ${fS}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+  ctx.fillStyle='#fff';
+  const tx=lx+bw+u*0.025;
+  ctx.fillText(x.d,tx,top+fT*0.40);
+  ctx.fillText(x.w,tx,top+fT*0.40+fS*1.3);
 }
 
 function fname(){const d=new Date();return `IMG_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`}
@@ -106,7 +117,7 @@ $('snap').onclick=()=>{
   if(!v.videoWidth)return;
   const w=v.videoWidth,h=v.videoHeight;c.width=w;c.height=h;
   const ctx=c.getContext('2d');ctx.drawImage(v,0,0,w,h);
-  drawStamp(ctx,w,h,stamp());finish();
+  drawStamp(ctx,w,h,new Date());finish();
 };
 
 function fromFile(e){
@@ -116,7 +127,7 @@ function fromFile(e){
     const s=Math.min(1,3000/Math.max(img.width,img.height));
     c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
     const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
-    drawStamp(ctx,c.width,c.height,stamp(d));finish();
+    drawStamp(ctx,c.width,c.height,d);finish();
   };
   img.src=URL.createObjectURL(f);e.target.value='';
 }
