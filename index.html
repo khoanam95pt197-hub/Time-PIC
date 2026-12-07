@@ -13,13 +13,13 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #stage{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;container-type:size}
-#frame{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;background:#111;overflow:hidden}
+#frame{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;background:#111;overflow:hidden;container-type:inline-size}
 video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shot{display:none;object-fit:contain;background:#000}
-#ts{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
-#tm{font-weight:600;font-size:clamp(40px,13vw,64px);line-height:1;letter-spacing:-1px}
-#ts .bar{width:3px;align-self:stretch;background:#ffd84d;border-radius:2px;box-shadow:0 0 4px rgba(0,0,0,.6)}
-#ts .t2{display:flex;flex-direction:column;gap:4px;font-size:clamp(15px,4.6vw,22px);line-height:1.15;font-weight:500}
+#ts{position:absolute;left:2.9cqw;bottom:3.7cqw;display:flex;align-items:center;gap:2.6cqw;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.45);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+#tm{font-family:"DIN Condensed","Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;font-weight:700;font-size:12cqw;line-height:.72;letter-spacing:0}
+#ts .bar{width:.45cqw;height:9cqw;background:#f0b429}
+#ts .t2{height:9cqw;display:flex;flex-direction:column;justify-content:space-between;font-size:3.1cqw;line-height:.9;font-weight:500}
 #msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:15px;line-height:1.4}
 #bar{height:120px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-around;background:#000}
 button,label.btn{border:0;cursor:pointer;color:#fff;background:#2c2c2e;border-radius:22px;padding:12px 18px;font-size:15px}
@@ -82,20 +82,23 @@ function crop(w,h){
   return {sx:Math.round((w-cw)/2),sy:Math.round((h-ch)/2),cw,ch};
 }
 function drawStamp(ctx,w,h,date){
-  const x=parts(date),u=Math.min(w,h),m=u*0.04;
-  const fT=u*0.115,fS=u*0.042;
-  ctx.textBaseline='alphabetic';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=u*0.012;ctx.shadowOffsetY=u*0.002;
-  ctx.font=`600 ${fT}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
-  const tw=ctx.measureText(x.t).width;
-  const base=h-m;
-  ctx.fillStyle='#fff';ctx.fillText(x.t,m,base-fT*0.08);
-  const lx=m+tw+u*0.025,bw=Math.max(2,u*0.006),top=base-fT*0.95;
-  ctx.fillStyle='#ffd84d';ctx.fillRect(lx,top,bw,fT*0.95);
+  const x=parts(date),u=w,L=u*0.029,B=h-u*0.037;
+  const fam='"DIN Condensed","Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif';
+  ctx.textBaseline='alphabetic';
+  let fT=u*0.12;ctx.font=`700 ${fT}px ${fam}`;
+  const a0=ctx.measureText(x.t).actualBoundingBoxAscent||fT*0.7;
+  fT=fT*(u*0.085/a0);ctx.font=`700 ${fT}px ${fam}`;
+  const mt=ctx.measureText(x.t),tw=mt.width,ah=mt.actualBoundingBoxAscent||fT*0.7;
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=u*0.006;ctx.shadowOffsetY=u*0.001;
+  ctx.fillStyle='#fff';ctx.fillText(x.t,L,B);
+  const lx=L+tw+u*0.026,bw=Math.max(2,u*0.0045),top=B-ah;
+  ctx.fillStyle='#f0b429';ctx.fillRect(lx,top,bw,ah);
+  const fS=u*0.031;
   ctx.font=`500 ${fS}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
   ctx.fillStyle='#fff';
-  const tx=lx+bw+u*0.025;
-  ctx.fillText(x.d,tx,top+fT*0.40);
-  ctx.fillText(x.w,tx,top+fT*0.40+fS*1.3);
+  const tx=lx+bw+u*0.024;
+  ctx.fillText(x.d,tx,top+fS*0.74);
+  ctx.fillText(x.w,tx,B);
 }
 
 function fname(){const d=new Date();return `IMG_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`}
