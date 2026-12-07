@@ -74,8 +74,9 @@ async function start(){
   }
 }
 
+const OW=768,OH=1024;
 function crop(w,h){
-  const ar=w>=h?4/3:3/4;
+  const ar=3/4;
   let cw=w,ch=Math.round(w/ar);
   if(ch>h){ch=h;cw=Math.round(h*ar)}
   return {sx:Math.round((w-cw)/2),sy:Math.round((h-ch)/2),cw,ch};
@@ -123,19 +124,21 @@ function finish(){
 $('snap').onclick=()=>{
   if(!v.videoWidth)return;
   const r=crop(v.videoWidth,v.videoHeight);
-  c.width=r.cw;c.height=r.ch;
-  const ctx=c.getContext('2d');ctx.drawImage(v,r.sx,r.sy,r.cw,r.ch,0,0,r.cw,r.ch);
-  drawStamp(ctx,r.cw,r.ch,new Date());finish();
+  c.width=OW;c.height=OH;
+  const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.drawImage(v,r.sx,r.sy,r.cw,r.ch,0,0,OW,OH);
+  drawStamp(ctx,OW,OH,new Date());finish();
 };
 
 function fromFile(e){
   const f=e.target.files[0];if(!f)return;
   const d=new Date(),img=new Image();
   img.onload=()=>{
-    const r=crop(img.width,img.height),k=Math.min(1,3000/Math.max(r.cw,r.ch));
-    c.width=Math.round(r.cw*k);c.height=Math.round(r.ch*k);
-    const ctx=c.getContext('2d');ctx.drawImage(img,r.sx,r.sy,r.cw,r.ch,0,0,c.width,c.height);
-    drawStamp(ctx,c.width,c.height,d);finish();
+    const r=crop(img.width,img.height);
+    c.width=OW;c.height=OH;
+    const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,r.sx,r.sy,r.cw,r.ch,0,0,OW,OH);
+    drawStamp(ctx,OW,OH,d);finish();
   };
   img.src=URL.createObjectURL(f);e.target.value='';
 }
