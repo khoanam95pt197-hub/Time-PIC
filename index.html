@@ -36,7 +36,7 @@ input[type=file]{display:none}
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
     <canvas id="ts"></canvas>
-    <div id="ver">v10</div>
+    <div id="ver">v11</div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -73,7 +73,7 @@ if(document.fonts)Promise.all([document.fonts.load('300 100px TM','0123456789:')
 async function start(){
   try{
     if(stream)stream.getTracks().forEach(t=>t.stop());
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1440},height:{ideal:1920}},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:2160},height:{ideal:2880}},audio:false});
     v.srcObject=stream;$('msg').style.display='none';
   }catch(e){
     $('msgtxt').textContent='Không mở được camera trực tiếp trong trang này. Bấm nút bên dưới để dùng camera iPhone — ảnh sẽ được đóng dấu thời gian ở góc trái dưới.';
@@ -81,7 +81,7 @@ async function start(){
   }
 }
 
-const OW=768,OH=1024;
+const OW=1536,OH=2048;
 function crop(w,h){
   const ar=3/4;
   let cw=w,ch=Math.round(w/ar);
@@ -129,7 +129,7 @@ function finish(){
     if(r==='ok'){backLive();return}
     shot.src=URL.createObjectURL(b);shot.style.display='block';ts.style.display='none';
     $('msg').style.display='none';$('live').style.display='none';$('after').style.display='flex';
-  },'image/jpeg',0.92);
+  },'image/jpeg',0.95);
 }
 
 $('snap').onclick=()=>{
