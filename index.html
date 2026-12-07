@@ -36,7 +36,7 @@ input[type=file]{display:none}
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
     <canvas id="ts"></canvas>
-    <div id="ver">v13</div>
+    <div id="ver">v14</div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -44,6 +44,7 @@ input[type=file]{display:none}
   <div id="bar">
     <div id="live" style="display:contents">
       <button id="flip">Đổi cam</button>
+      <button id="wide" style="display:none">1x</button>
       <button id="snap" aria-label="Chụp"></button>
       <label class="btn">Camera máy<input id="nat2" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -74,7 +75,8 @@ if(document.fonts)Promise.all([document.fonts.load('300 100px TM','0123456789:')
 // Safari có thể hiểu width/height theo chiều dọc hoặc ngang nên thử cả hai.
 const CAM_TRIES=[[1440,1920],[1920,1440],[3024,4032],[4032,3024],[960,1280],[1280,960]];
 const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
-const open=(w,h)=>navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:w/h}},audio:false});
+let useUltra=false,ultraId=null;
+const open=(w,h)=>navigator.mediaDevices.getUserMedia({video:{...(useUltra&&ultraId?{deviceId:{exact:ultraId}}:{facingMode:{ideal:facing}}),width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:w/h}},audio:false});
 function isFull(s){
   if(!MOBILE)return true; // webcam máy tính: không áp dụng
   const w=s.width,h=s.height;
@@ -98,7 +100,14 @@ async function start(){
       if(cap&&cap.zoom){const zz=Math.min(Math.max(1,cap.zoom.min),cap.zoom.max);await tr.applyConstraints({advanced:[{zoom:zz}]});z=' z'+zz}
     }catch(_){}
     const st=stream.getVideoTracks()[0].getSettings();
-    $('ver').textContent='v13 '+st.width+'x'+st.height+z;
+    $('ver').textContent='v14 '+st.width+'x'+st.height+z;
+    try{
+      const ds=await navigator.mediaDevices.enumerateDevices();
+      const u=ds.find(d=>d.kind==='videoinput'&&/ultra/i.test(d.label)&&!/front|trước|selfie/i.test(d.label));
+      if(u)ultraId=u.deviceId;
+      $('wide').style.display=(ultraId&&facing==='environment')?'':'none';
+      $('wide').textContent=useUltra?'0.5x':'1x';
+    }catch(_){}
     v.srcObject=stream;$('msg').style.display='none';
   }catch(e){
     $('msgtxt').textContent='Không mở được camera trực tiếp trong trang này. Bấm nút bên dưới để dùng camera iPhone — ảnh sẽ được đóng dấu thời gian ở góc trái dưới.';
@@ -180,7 +189,8 @@ function fromFile(e){
 }
 $('nat').onchange=fromFile;$('nat2').onchange=fromFile;
 
-$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};
+$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';useUltra=false;start()};
+$('wide').onclick=()=>{useUltra=!useUltra;start()};
 $('again').onclick=backLive;
 $('share').onclick=async()=>{
   if(!blob)return;
