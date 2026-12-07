@@ -20,6 +20,7 @@ video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #tm{font-family:"DIN Condensed","Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;font-weight:700;font-size:12cqw;line-height:.72;letter-spacing:0}
 #ts .bar{width:.45cqw;height:9cqw;background:#f0b429}
 #ts .t2{height:9cqw;display:flex;flex-direction:column;justify-content:space-between;font-size:3.1cqw;line-height:.9;font-weight:500}
+#ver{position:absolute;top:8px;right:10px;font-size:11px;color:rgba(255,255,255,.55);z-index:2}
 #msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:15px;line-height:1.4}
 #bar{height:120px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-around;background:#000}
 button,label.btn{border:0;cursor:pointer;color:#fff;background:#2c2c2e;border-radius:22px;padding:12px 18px;font-size:15px}
@@ -36,6 +37,7 @@ input[type=file]{display:none}
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
     <div id="ts"><span id="tm"></span><i class="bar"></i><div class="t2"><span id="dt"></span><span id="wd"></span></div></div>
+    <div id="ver">v8</div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
