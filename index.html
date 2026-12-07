@@ -36,7 +36,7 @@ input[type=file]{display:none}
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
     <canvas id="ts"></canvas>
-    <div id="ver">v14</div>
+    <div id="ver">v15</div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -100,7 +100,7 @@ async function start(){
       if(cap&&cap.zoom){const zz=Math.min(Math.max(1,cap.zoom.min),cap.zoom.max);await tr.applyConstraints({advanced:[{zoom:zz}]});z=' z'+zz}
     }catch(_){}
     const st=stream.getVideoTracks()[0].getSettings();
-    $('ver').textContent='v14 '+st.width+'x'+st.height+z;
+    $('ver').textContent='v15 '+st.width+'x'+st.height+z;
     try{
       const ds=await navigator.mediaDevices.enumerateDevices();
       const u=ds.find(d=>d.kind==='videoinput'&&/ultra/i.test(d.label)&&!/front|trước|selfie/i.test(d.label));
@@ -110,6 +110,7 @@ async function start(){
     }catch(_){}
     v.srcObject=stream;$('msg').style.display='none';
   }catch(e){
+    if(useUltra){useUltra=false;return start()} // camera siêu rộng lỗi: quay về camera thường
     $('msgtxt').textContent='Không mở được camera trực tiếp trong trang này. Bấm nút bên dưới để dùng camera iPhone — ảnh sẽ được đóng dấu thời gian ở góc trái dưới.';
     $('msg').style.display='flex';
   }
