@@ -36,7 +36,7 @@ input[type=file]{display:none}
     <video id="v" playsinline muted autoplay></video>
     <img id="shot" alt="">
     <canvas id="ts"></canvas>
-    <div id="ver">v11</div>
+    <div id="ver">v12</div>
     <div id="msg"><div id="msgtxt"></div>
       <label class="btn pri">Mở camera iPhone<input id="nat" type="file" accept="image/*" capture="environment"></label>
     </div>
@@ -70,10 +70,30 @@ function tick(){
 setInterval(tick,1000);tick();addEventListener('resize',tick);
 if(document.fonts)Promise.all([document.fonts.load('300 100px TM','0123456789:'),document.fonts.load('300 100px TMV','\u1ee9')]).then(tick).catch(()=>{});
 
+// Góc nhìn 1x = định dạng 4:3 toàn khung cảm biến. Các định dạng 16:9 (nhất là 4K) bị cắt hẹp nên nhìn như zoom ~2x.
+const CAM_TRIES=[[1440,1920],[3024,4032],[960,1280]];
+const open=(w,h)=>navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:3/4}},audio:false});
+function isFull(s){
+  const w=s.width,h=s.height;
+  if(!w||!h)return true;
+  if(w>h)return true; // camera ngang (webcam máy tính): không áp dụng
+  return Math.abs(w/h-3/4)<0.02;
+}
 async function start(){
   try{
     if(stream)stream.getTracks().forEach(t=>t.stop());
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:2160},height:{ideal:2880}},audio:false});
+    stream=null;
+    for(const [w,h] of CAM_TRIES){
+      const s=await open(w,h);
+      if(isFull(s.getVideoTracks()[0].getSettings())){stream=s;break}
+      s.getTracks().forEach(t=>t.stop());
+    }
+    if(!stream)stream=await open(CAM_TRIES[0][0],CAM_TRIES[0][1]);
+    // Nếu trình duyệt hỗ trợ zoom thì đưa về đúng 1x
+    try{
+      const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities&&tr.getCapabilities();
+      if(cap&&cap.zoom)await tr.applyConstraints({advanced:[{zoom:Math.min(Math.max(1,cap.zoom.min),cap.zoom.max)}]});
+    }catch(_){}
     v.srcObject=stream;$('msg').style.display='none';
   }catch(e){
     $('msgtxt').textContent='Không mở được camera trực tiếp trong trang này. Bấm nút bên dưới để dùng camera iPhone — ảnh sẽ được đóng dấu thời gian ở góc trái dưới.';
