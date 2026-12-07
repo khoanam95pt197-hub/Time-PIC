@@ -79,9 +79,25 @@ function drawStamp(ctx,w,h,text){
   ctx.fillText(text,m,h-m);
 }
 
+function fname(){const d=new Date();return `IMG_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`}
+async function trySave(){
+  const file=new File([blob],fname(),{type:'image/jpeg'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'ok'}
+    return 'fail';
+  }catch(e){return e.name==='AbortError'?'cancel':'fail'}
+}
+function backLive(){
+  shot.style.display='none';ts.style.display='block';
+  $('after').style.display='none';$('live').style.display='contents';
+  if(!stream||!stream.active)start();
+}
 function finish(){
-  c.toBlob(b=>{
-    blob=b;shot.src=URL.createObjectURL(b);shot.style.display='block';ts.style.display='none';
+  c.toBlob(async b=>{
+    blob=b;
+    const r=await trySave();
+    if(r==='ok'){backLive();return}
+    shot.src=URL.createObjectURL(b);shot.style.display='block';ts.style.display='none';
     $('msg').style.display='none';$('live').style.display='none';$('after').style.display='flex';
   },'image/jpeg',0.92);
 }
@@ -107,19 +123,12 @@ function fromFile(e){
 $('nat').onchange=fromFile;$('nat2').onchange=fromFile;
 
 $('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};
-$('again').onclick=()=>{
-  shot.style.display='none';ts.style.display='block';
-  $('after').style.display='none';$('live').style.display='contents';
-  if(!stream||!stream.active)start();
-};
+$('again').onclick=backLive;
 $('share').onclick=async()=>{
   if(!blob)return;
-  const d=new Date(),name=`IMG_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`;
-  const file=new File([blob],name,{type:'image/jpeg'});
-  try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
-  }catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  const r=await trySave();
+  if(r==='ok'){backLive();return}
+  if(r==='fail'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();a.click()}
 };
 start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
